@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>William Groupe — Kinshasa, RDC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --surface: #ece6d9;
+      --card: #faf7f2;
+      --ink: #171614;
+      --muted: #5a564e;
+      --navy: #102a43;
+      --bronze: #8c621f;
+      --line: rgba(23, 22, 20, 0.14);
+      --line-strong: rgba(23, 22, 20, 0.3);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    .font-serif-display {
+      font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+      font-optical-sizing: auto;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .hairline-t { border-top: 1px solid var(--line); }
+    .hairline-b { border-bottom: 1px solid var(--line); }
+    .hairline { border: 1px solid var(--line); }
+
+    /* Edit mode visual affordances (only visible when body.is-editing) */
+    body.is-editing [data-editable] {
+      outline: 1.5px dashed rgba(140, 98, 31, 0.55);
+      outline-offset: 3px;
+      border-radius: 2px;
+      cursor: text;
+      transition: background 0.15s ease, outline-color 0.15s ease;
+    }
+    body.is-editing [data-editable]:hover,
+    body.is-editing [data-editable]:focus {
+      outline-color: #8c621f;
+      background: rgba(140, 98, 31, 0.08);
+    }
+    .edit-only { display: none !important; }
+    body.is-editing .edit-only { display: inline-flex !important; }
+    body.is-editing .edit-only-block { display: block !important; }
+    .edit-only-block { display: none !important; }
+
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.4rem;
+      background: rgba(23, 22, 20, 0.52);
+      color: #faf7f2;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      text-align: center;
+      padding: 0.75rem;
+    }
+    body.is-editing .photo-frame .photo-overlay {
+      display: flex;
+      opacity: 1;
+      background: rgba(23, 22, 20, 0.34);
+    }
+    body.is-editing .photo-frame:hover .photo-overlay {
+      background: rgba(23, 22, 20, 0.6);
+    }
+
+    .editorial-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.35rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 2px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #faf7f2;
+      border: 1px solid var(--ink);
+    }
+    .btn-primary:hover {
+      background: var(--navy);
+      border-color: var(--navy);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+    }
+    .btn-outline:hover {
+      border-color: var(--ink);
+      background: rgba(23, 22, 20, 0.04);
+    }
+
+    .dept-row-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .dept-row.is-open .dept-row-content {
+      grid-template-rows: 1fr;
+    }
+    .dept-row-inner { overflow: hidden; }
+
+    .toast {
+      position: fixed;
+      bottom: 5.2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #faf7f2;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.84rem;
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .editor-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #171614;
+      color: #faf7f2;
+      border-top: 2px solid var(--bronze);
+      z-index: 70;
+      display: none;
+    }
+    body.is-editing .editor-bar { display: block; }
+    body.is-editing { padding-bottom: 5.5rem; }
+
+    .filter-tab {
+      position: relative;
+      padding-bottom: 0.4rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .filter-tab.active, .filter-tab:hover {
+      color: var(--ink);
+    }
+    .filter-tab.active {
+      border-bottom-color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Subtle monogram frame for empty photo slots */
+    .empty-frame-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      text-align: center;
+      background:
+        linear-gradient(135deg, rgba(23,22,20,0.03) 0%, rgba(140,98,31,0.05) 100%),
+        var(--surface);
+      color: var(--muted);
+    }
+    .corner-marks::before,
+    .corner-marks::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(23,22,20,0.22);
+      pointer-events: none;
+    }
+    .corner-marks::before {
+      top: 12px; left: 12px;
+      border-top: 1px solid; border-left: 1px solid;
+    }
+    .corner-marks::after {
+      bottom: 12px; right: 12px;
+      border-bottom: 1px solid; border-right: 1px solid;
+    }
+
+    @media (max-width: 767px) {
+      .desktop-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden file inputs -->
+  <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="jsonFileInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-[#f5f1e8]/95 backdrop-blur-sm hairline-b">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#accueil" class="flex items-center gap-3 min-w-0 group">
+        <div id="headerLogoSlot" class="w-8 h-8 flex items-center justify-center shrink-0 border border-[#171614]/25 bg-[#faf7f2] overflow-hidden cursor-pointer" title="Logo William Groupe"></div>
+        <div class="leading-tight truncate">
+          <div class="font-serif-display text-lg font-medium tracking-tight text-[#171614]" data-editable data-path="brand.name"></div>
+          <div class="text-[11px] text-[#5a564e] tracking-wide" data-editable data-path="brand.city"></div>
+        </div>
+      </a>
+
+      <nav class="desktop-nav flex items-center gap-7 text-[14px] text-[#5a564e]">
+        <a href="#metiers" class="hover:text-[#171614] transition-colors">Métiers</a>
+        <a href="#realisations" class="hover:text-[#171614] transition-colors">Réalisations</a>
+        <a href="#equipe" class="hover:text-[#171614] transition-colors">Équipe</a>
+        <a href="#contact" class="hover:text-[#171614] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="toggleEditBtn" type="button" class="text-[13px] font-medium px-3 py-1.5 border border-[#171614]/20 hover:border-[#171614] text-[#171614] bg-transparent rounded-[2px] transition-colors">
+          Modifier
+        </button>
+        <a href="#contact" class="hidden sm:inline-flex text-[13px] font-medium px-3.5 py-1.5 bg-[#171614] text-[#faf7f2] hover:bg-[#102a43] rounded-[2px] transition-colors">
+          Nous écrire
+        </a>
+        <button id="mobileMenuBtn" type="button" class="md:hidden p-1.5 border border-[#171614]/20 rounded-[2px]" aria-label="Menu">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile nav -->
+    <div id="mobileMenu" class="hidden md:hidden px-5 pb-4 pt-2 hairline-t bg-[#f5f1e8]">
+      <div class="flex flex-col gap-3 text-[15px] text-[#171614]">
+        <a href="#metiers" class="py-1 hairline-b">Métiers</a>
+        <a href="#realisations" class="py-1 hairline-b">Réalisations</a>
+        <a href="#equipe" class="py-1 hairline-b">Équipe</a>
+        <a href="#contact" class="py-1">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="accueil" class="max-w-6xl mx-auto px-5 md:px-8 pt-10 pb-14 md:pt-16 md:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="lg:col-span-7 flex flex-col justify-between lg:pt-4">
+          <div>
+            <p class="text-[12px] uppercase tracking-[0.16em] text-[#8c621f] font-medium mb-5" data-editable data-path="hero.eyebrow"></p>
+            <h1 class="font-serif-display text-[2.35rem] sm:text-[3.1rem] lg:text-[3.55rem] leading-[1.08] font-normal tracking-[-0.02em] text-[#171614] mb-6" data-editable data-path="hero.title"></h1>
+            <p class="text-[16px] sm:text-[17px] leading-[1.68] text-[#45423c] max-w-[54ch] mb-8" data-editable data-path="hero.subtitle"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <a id="heroWaLink" href="#contact" target="_blank" rel="noopener" class="editorial-btn btn-primary">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>Discuter sur WhatsApp</span>
+            </a>
+            <a href="#realisations" class="text-[14px] font-medium text-[#171614] underline underline-offset-4 decoration-[#171614]/35 hover:decoration-[#171614] px-2 py-2">
+              Voir nos réalisations
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div id="heroPhotoFrame" class="photo-frame corner-marks aspect-[4/5] w-full max-w-md lg:max-w-none mx-auto"></div>
+          <p class="text-[12px] text-[#5a564e] mt-2.5 leading-snug" data-editable data-path="hero.caption"></p>
+        </div>
+      </div>
+
+      <!-- Quiet factual strip -->
+      <div class="mt-14 pt-6 hairline-t grid grid-cols-1 sm:grid-cols-3 gap-6 text-[14px]">
+        <div>
+          <span class="tabular text-[#8c621f] font-medium mr-2">01</span>
+          <span data-editable data-path="facts.one"></span>
+        </div>
+        <div>
+          <span class="tabular text-[#8c621f] font-medium mr-2">02</span>
+          <span data-editable data-path="facts.two"></span>
+        </div>
+        <div>
+          <span class="tabular text-[#8c621f] font-medium mr-2">03</span>
+          <span data-editable data-path="facts.three"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · Nos métiers -->
+    <section id="metiers" class="hairline-t bg-[#faf7f2]">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-22">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+          <div class="lg:col-span-5">
+            <p class="text-[12px] uppercase tracking-[0.16em] text-[#8c621f] font-medium mb-2 tabular">01 — Nos métiers</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-normal tracking-[-0.015em]" data-editable data-path="sections.deptsTitle"></h2>
+          </div>
+          <div class="lg:col-span-7 flex items-end">
+            <p class="text-[15.5px] leading-[1.65] text-[#5a564e] max-w-[58ch]" data-editable data-path="sections.deptsIntro"></p>
+          </div>
+        </div>
+
+        <div id="deptsList" class="hairline-t"></div>
+      </div>
+    </section>
+
+    <!-- 02 · Réalisations -->
+    <section id="realisations" class="hairline-t">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-22">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="text-[12px] uppercase tracking-[0.16em] text-[#8c621f] font-medium mb-2 tabular">02 — Réalisations</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-normal tracking-[-0.015em]" data-editable data-path="sections.projectsTitle"></h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-5">
+            <div id="projectFilters" class="flex flex-wrap items-center gap-4"></div>
+            <button id="addProjectBtn" type="button" class="edit-only text-[13px] font-medium px-3 py-1.5 bg-[#8c621f] text-[#faf7f2] rounded-[2px] hover:opacity-90">
+              + Ajouter une réalisation
+            </button>
+          </div>
+        </div>
+
+        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12"></div>
+      </div>
+    </section>
+
+    <!-- 03 · Équipe -->
+    <section id="equipe" class="hairline-t bg-[#faf7f2]">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-22">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-xl">
+            <p class="text-[12px] uppercase tracking-[0.16em] text-[#8c621f] font-medium mb-2 tabular">03 — L'équipe</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-normal tracking-[-0.015em] mb-3" data-editable data-path="sections.teamTitle"></h2>
+            <p class="text-[15px] leading-[1.65] text-[#5a564e]" data-editable data-path="sections.teamIntro"></p>
+          </div>
+          <button id="addMemberBtn" type="button" class="edit-only text-[13px] font-medium px-3 py-1.5 bg-[#8c621f] text-[#faf7f2] rounded-[2px] hover:opacity-90 self-start md:self-auto">
+            + Ajouter un membre
+          </button>
+        </div>
+
+        <!-- Leadership highlight (PDG & DG) -->
+        <div id="teamLeadGrid" class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 pb-12 hairline-b"></div>
+
+        <!-- Full team grid -->
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-[13px] uppercase tracking-[0.14em] text-[#5a564e] font-medium">Direction &amp; responsables de pôles</h3>
+        </div>
+        <div id="teamGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8"></div>
+      </div>
+    </section>
+
+    <!-- 04 · Avis clients -->
+    <section id="avis" class="hairline-t">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p class="text-[12px] uppercase tracking-[0.16em] text-[#8c621f] font-medium mb-2 tabular">04 — Retours clients</p>
+            <h2 class="font-serif-display text-3xl font-normal tracking-[-0.015em]" data-editable data-path="sections.quotesTitle"></h2>
+          </div>
+          <button id="addQuoteBtn" type="button" class="edit-only text-[13px] font-medium px-3 py-1.5 bg-[#8c621f] text-[#faf7f2] rounded-[2px] hover:opacity-90 self-start sm:self-auto">
+            + Ajouter un témoignage
+          </button>
+        </div>
+        <div id="quotesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+      </div>
+    </section>
+
+    <!-- 05 · Contact -->
+    <section id="contact" class="hairline-t bg-[#102a43] text-[#f5f1e8]">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-22">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div class="lg:col-span-5">
+            <p class="text-[12px] uppercase tracking-[0.16em] text-[#d9be83] font-medium mb-3 tabular">05 — Contact</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-normal leading-[1.15] mb-5" data-editable data-path="contact.title"></h2>
+            <p class="text-[15.5px] leading-[1.65] text-[#d4dce6] mb-8" data-editable data-path="contact.subtitle"></p>
+
+            <div class="space-y-4 text-[15px]">
+              <div class="flex items-center justify-between gap-3 py-3 border-b border-white/15">
+                <div>
+                  <div class="text-[11px] uppercase tracking-[0.12em] text-[#b9c6d6] mb-0.5">Téléphone principal</div>
+                  <span data-editable data-path="contact.phone1" class="tabular"></span>
+                </div>
+                <button type="button" data-copy="phone1" class="text-[12px] px-2.5 py-1 border border-white/25 hover:border-white/70 rounded-[2px] transition-colors">Copier</button>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-3 border-b border-white/15">
+                <div>
+                  <div class="text-[11px] uppercase tracking-[0.12em] text-[#b9c6d6] mb-0.5">Téléphone secondaire</div>
+                  <span data-editable data-path="contact.phone2" class="tabular"></span>
+                </div>
+                <button type="button" data-copy="phone2" class="text-[12px] px-2.5 py-1 border border-white/25 hover:border-white/70 rounded-[2px] transition-colors">Copier</button>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-3 border-b border-white/15">
+                <div class="min-w-0">
+                  <div class="text-[11px] uppercase tracking-[0.12em] text-[#b9c6d6] mb-0.5">Adresse e-mail</div>
+                  <span data-editable data-path="contact.email" class="break-all"></span>
+                </div>
+                <button type="button" data-copy="email" class="text-[12px] px-2.5 py-1 border border-white/25 hover:border-white/70 rounded-[2px] transition-colors shrink-0">Copier</button>
+              </div>
+              <div class="py-3">
+                <div class="text-[11px] uppercase tracking-[0.12em] text-[#b9c6d6] mb-0.5">Localisation &amp; horaires</div>
+                <div data-editable data-path="contact.address"></div>
+                <div class="text-[13.5px] text-[#b9c6d6] mt-0.5" data-editable data-path="contact.hours"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="bg-[#faf7f2] text-[#171614] p-6 sm:p-8 border border-white/15">
+              <h3 class="font-serif-display text-2xl font-normal mb-2">Parler de votre projet</h3>
+              <p class="text-[14px] text-[#5a564e] mb-6">Laissez quelques détails : le message s'ouvre prêt à envoyer sur WhatsApp ou par e-mail.</p>
+
+              <form id="quoteForm" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="qName" class="block text-[12px] font-medium text-[#5a564e] mb-1.5">Votre nom ou entreprise</label>
+                    <input id="qName" type="text" required placeholder="Ex. Boutique Étoile" class="w-full px-3.5 py-2.5 text-[14.5px] bg-[#f5f1e8] border border-[#171614]/20 focus:border-[#171614] focus:outline-none rounded-[2px]" />
+                  </div>
+                  <div>
+                    <label for="qDept" class="block text-[12px] font-medium text-[#5a564e] mb-1.5">Service concerné</label>
+                    <select id="qDept" class="w-full px-3.5 py-2.5 text-[14.5px] bg-[#f5f1e8] border border-[#171614]/20 focus:border-[#171614] focus:outline-none rounded-[2px]">
+                      <option value="William Groupe POS">William Groupe POS</option>
+                      <option value="William Groupe Invitations">William Groupe Invitations</option>
+                      <option value="William Groupe Éduc">William Groupe Éduc</option>
+                      <option value="William Groupe Éclairage">William Groupe Éclairage</option>
+                      <option value="Autre demande">Autre demande</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="qPhone" class="block text-[12px] font-medium text-[#5a564e] mb-1.5">Votre numéro (optionnel)</label>
+                  <input id="qPhone" type="tel" placeholder="+243 ..." class="w-full px-3.5 py-2.5 text-[14.5px] bg-[#f5f1e8] border border-[#171614]/20 focus:border-[#171614] focus:outline-none rounded-[2px]" />
+                </div>
+                <div>
+                  <label for="qMessage" class="block text-[12px] font-medium text-[#5a564e] mb-1.5">Décrivez simplement votre besoin</label>
+                  <textarea id="qMessage" rows="4" required placeholder="Type de projet, quartier, délai souhaité..." class="w-full px-3.5 py-2.5 text-[14.5px] bg-[#f5f1e8] border border-[#171614]/20 focus:border-[#171614] focus:outline-none rounded-[2px] resize-y"></textarea>
+                </div>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button type="submit" data-mode="wa" class="editorial-btn btn-primary">
+                    Envoyer sur WhatsApp
+                  </button>
+                  <button type="submit" data-mode="mail" class="editorial-btn btn-outline">
+                    Envoyer par e-mail
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#0b1f33] text-[#c8d2de] py-8 px-5 md:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px]">
+      <div>
+        <span class="text-[#f5f1e8] font-medium" data-editable data-path="brand.name"></span> —
+        <span data-editable data-path="footer.note"></span>
+      </div>
+      <div class="flex items-center gap-5">
+        <button id="footerEditBtn" type="button" class="hover:text-white underline underline-offset-4 decoration-white/30">
+          Éditer photos &amp; textes
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Editor bottom bar -->
+  <div class="editor-bar">
+    <div class="max-w-6xl mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-[13px] flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-[#d9a441] inline-block"></span>
+        <span><strong>Mode édition :</strong> cliquez sur un texte ou une photo pour modifier.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="saveLocalBtn" type="button" class="px-3 py-1.5 text-[12.5px] font-medium bg-white/10 hover:bg-white/20 rounded-[2px]">
+          Enregistrer
+        </button>
+        <button id="exportHtmlBtn" type="button" class="px-3 py-1.5 text-[12.5px] font-medium bg-[#8c621f] hover:bg-[#a37325] text-white rounded-[2px]" title="Télécharge un fichier index.html complet avec toutes vos photos et textes intégrés pour Netlify">
+          Exporter le site (.html)
+        </button>
+        <button id="exportJsonBtn" type="button" class="px-2.5 py-1.5 text-[12px] border border-white/25 hover:border-white/60 rounded-[2px]">
+          Sauvegarder JSON
+        </button>
+        <button id="importJsonBtn" type="button" class="px-2.5 py-1.5 text-[12px] border border-white/25 hover:border-white/60 rounded-[2px]">
+          Importer JSON
+        </button>
+        <button id="resetBtn" type="button" class="px-2.5 py-1.5 text-[12px] text-[#f3b4ad] border border-[#f3b4ad]/30 hover:border-[#f3b4ad] rounded-[2px]">
+          Réinitialiser
+        </button>
+        <button id="doneEditBtn" type="button" class="px-3 py-1.5 text-[12.5px] font-medium bg-[#f5f1e8] text-[#171614] hover:bg-white rounded-[2px]">
+          Terminer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation modal (replaces confirm/alert) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[90] bg-black/55 items-center justify-center p-4">
+    <div class="bg-[#faf7f2] text-[#171614] max-w-md w-full p-6 border border-[#171614]/20">
+      <h3 id="confirmTitle" class="font-serif-display text-xl mb-2">Confirmation</h3>
+      <p id="confirmBody" class="text-[14.5px] text-[#5a564e] mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirmCancel" type="button" class="editorial-btn btn-outline !py-2 !px-4">Annuler</button>
+        <button id="confirmOk" type="button" class="editorial-btn btn-primary !py-2 !px-4">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help/Export modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-[90] bg-black/55 items-center justify-center p-4">
+    <div class="bg-[#faf7f2] text-[#171614] max-w-lg w-full p-6 border border-[#171614]/20">
+      <h3 class="font-serif-display text-2xl mb-2">Publier vos modifications en ligne</h3>
+      <p class="text-[14.5px] text-[#5a564e] leading-relaxed mb-4">
+        Votre navigateur vient de préparer un fichier <strong>index.html</strong> contenant toutes vos nouvelles photos et tous vos textes intégrés.
+      </p>
+      <ol class="text-[14px] text-[#171614] space-y-2 list-decimal list-inside mb-6 leading-relaxed">
+        <li>Remplacez le fichier <strong>index.html</strong> sur votre dépôt GitHub <em>William-groupe-site</em> (ou glissez-le sur Netlify).</li>
+        <li>Dès la mise en ligne, <strong>tous les clients</strong> sur téléphone et ordinateur verront vos vraies photos et informations.</li>
+      </ol>
+      <div class="flex justify-end">
+        <button id="closeExportModal" type="button" class="editorial-btn btn-primary !py-2 !px-4">Compris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'william_groupe_site_v2_data';
+
+    /*__DEFAULT_DATA_START__*/
+    const DEFAULT_DATA = {
+      brand: {
+        name: "William Groupe",
+        city: "Kinshasa, RDC",
+        logo: ""
+      },
+      hero: {
+        eyebrow: "Entreprise multiservices · Kinshasa",
+        title: "Quatre métiers concrets pour accompagner vos projets au quotidien.",
+        subtitle: "Nous équipons les commerces en solutions de caisse, concevons vos invitations de cérémonie, accompagnons les élèves et réalisons vos installations d’éclairage. Une équipe locale, joignable directement.",
+        caption: "Ajoutez ici une vraie photo de votre équipe, de vos bureaux ou d’une réalisation récente (mode « Modifier »).",
+        photo: ""
+      },
+      facts: {
+        one: "4 départements spécialisés sous une même direction",
+        two: "Intervention directe à Kinshasa et suivi de terrain",
+        three: "Devis et réponses rapides par téléphone ou WhatsApp"
+      },
+      sections: {
+        deptsTitle: "Des équipes dédiées à chaque besoin",
+        deptsIntro: "Cliquez sur un département pour découvrir ce que nous livrons concrètement, les délais habituels et les responsables à contacter.",
+        projectsTitle: "Nos travaux sur le terrain",
+        teamTitle: "Les visages derrière William Groupe",
+        teamIntro: "Vous avez toujours un interlocuteur clair, du premier échange jusqu’à la livraison. Cliquez sur « Modifier » pour ajouter les portraits réels de chaque membre.",
+        quotesTitle: "Ce qu’en disent ceux qui travaillent avec nous"
+      },
+      departments: [
+        {
+          id: "pos",
+          num: "01",
+          name: "William Groupe POS",
+          tagline: "Caisses, gestion de stock et suivi des ventes pour commerces",
+          lead: "Eli Poko",
+          deputy: "Billy Lushiku",
+          description: "Nous aidons les boutiques, pharmacies, restaurants et supermarchés à suivre leurs ventes, leur caisse et leurs stocks sans cahier ni calcul approximatif.",
+          deliverables: "Installation sur place, paramétrage des articles, formation de l’équipe et support technique.",
+          delay: "Mise en service sous 24 à 72 h",
+          photo: ""
+        },
+        {
+          id: "invitations",
+          num: "02",
+          name: "William Groupe Invitations",
+          tagline: "Cartons, faire-part et invitations numériques sur mesure",
+          lead: "Kaima Chirack",
+          deputy: "Jonathan Tshibangu",
+          description: "Mariages, dots, anniversaires, galas ou événements d’entreprise : nous créons des invitations propres et soignées, en version digitale prête à partager ou imprimée.",
+          deliverables: "Création graphique personnalisée, lien/PDF partageable sur WhatsApp, suivi des confirmations.",
+          delay: "Maquette sous 24 à 48 h",
+          photo: ""
+        },
+        {
+          id: "educ",
+          num: "03",
+          name: "William Groupe Éduc",
+          tagline: "Accompagnement scolaire, encadrement et outils pédagogiques",
+          lead: "Simeon Fidel Kulazi",
+          deputy: "Madame Mputu Charlie",
+          description: "Un appui sérieux pour aider les élèves, étudiants et écoles à mieux s’organiser, progresser régulièrement et préparer leurs examens avec méthode.",
+          deliverables: "Encadrement ciblé, fiches et suivi de progression, coordination avec les parents.",
+          delay: "Démarrage selon calendrier scolaire",
+          photo: ""
+        },
+        {
+          id: "eclairage",
+          num: "04",
+          name: "William Groupe Éclairage",
+          tagline: "Éclairage intérieur, extérieur et installations événementielles",
+          lead: "Jude Walusay",
+          deputy: "Glody Abiti",
+          description: "Nous étudions et installons des solutions d’éclairage fiables pour les habitations, commerces, chantiers et cérémonies, avec un souci de durabilité et de sécurité.",
+          deliverables: "Étude sur site, fourniture et pose du matériel, vérifications électriques et maintenance.",
+          delay: "Visite technique sur rendez-vous",
+          photo: ""
+        }
+      ],
+      projects: [
+        {
+          id: "p1",
+          category: "POS",
+          meta: "POS · Commerce",
+          title: "Installation de caisse et gestion de stock en boutique",
+          summary: "Remplacez cet exemple par une vraie photo d’un terminal POS installé chez un client et quelques lignes sur le résultat obtenu.",
+          photo: ""
+        },
+        {
+          id: "p2",
+          category: "Invitations",
+          meta: "Invitations · Cérémonie",
+          title: "Faire-part & invitation numérique pour mariage",
+          summary: "Ajoutez ici la capture ou la photo d’une vraie invitation réalisée par votre équipe pour montrer votre savoir-faire.",
+          photo: ""
+        },
+        {
+          id: "p3",
+          category: "Éduc",
+          meta: "Éduc · Accompagnement",
+          title: "Programme de suivi et préparation aux examens",
+          summary: "Présentez une séance réelle, un atelier ou un témoignage de parent / d’école accompagnée par William Groupe Éduc.",
+          photo: ""
+        },
+        {
+          id: "p4",
+          category: "Éclairage",
+          meta: "Éclairage · Installation",
+          title: "Mise en lumière d’un espace professionnel",
+          summary: "Insérez une photo prise le soir après installation (façade, salle de fête, boutique ou résidence) — c’est ce qui convainc le plus.",
+          photo: ""
+        }
+      ],
+      team: [
+        { id: "m1", tier: "lead", name: "Djibril Mandungu Madou", role: "PDG — William Groupe", bio: "Direction générale et vision stratégique des quatre départements.", photo: "" },
+        { id: "m2", tier: "lead", name: "Excel Kunga", role: "Directeur Général", bio: "Coordination des équipes, suivi des opérations et relation clients.", photo: "" },
+        { id: "m3", tier: "pole", name: "Madame Julia Botomali", role: "Resp. Administration & Finance", bio: "Gestion financière et administration.", photo: "" },
+        { id: "m4", tier: "pole", name: "Grâce Kulazi Mizalu", role: "Adjoint Admin & Finance", bio: "Appui administratif et suivi des dossiers.", photo: "" },
+        { id: "m5", tier: "pole", name: "Elsi Vuvu", role: "Directrice des Ressources Humaines", bio: "Recrutement, organisation et suivi du personnel.", photo: "" },
+        { id: "m6", tier: "pole", name: "Lessa Mafuta", role: "Adjoint Ressources Humaines", bio: "Appui RH et coordination interne.", photo: "" },
+        { id: "m7", tier: "pole", name: "Monsieur Christian Mandungu Monayama", role: "Resp. Communication & Commerciale", bio: "Développement commercial et image de marque.", photo: "" },
+        { id: "m8", tier: "pole", name: "Isaac Kabamba", role: "Adjoint Comm. & Commerciale", bio: "Prospection, relation client et visibilité.", photo: "" },
+        { id: "m9", tier: "pole", name: "Adrien Kabande", role: "Resp. Support Technique & Qualité", bio: "Maintenance, support et contrôle qualité.", photo: "" },
+        { id: "m10", tier: "pole", name: "Michom Mechack", role: "Adjoint Support & Qualité", bio: "Assistance terrain et vérifications.", photo: "" },
+        { id: "m11", tier: "pole", name: "Eli Poko", role: "Resp. William Groupe POS", bio: "Déploiement et formation caisse POS.", photo: "" },
+        { id: "m12", tier: "pole", name: "Billy Lushiku", role: "Adjoint William Groupe POS", bio: "Installation et suivi boutiques.", photo: "" },
+        { id: "m13", tier: "pole", name: "Kaima Chirack", role: "Resp. William Groupe Invitations", bio: "Conception et livraison des invitations.", photo: "" },
+        { id: "m14", tier: "pole", name: "Jonathan Tshibangu", role: "Adjoint Invitations", bio: "Design et coordination événementielle.", photo: "" },
+        { id: "m15", tier: "pole", name: "Simeon Fidel Kulazi", role: "Resp. William Groupe Éduc", bio: "Organisation pédagogique et suivi.", photo: "" },
+        { id: "m16", tier: "pole", name: "Madame Mputu Charlie", role: "Adjointe William Groupe Éduc", bio: "Accompagnement et liaison parents.", photo: "" },
+        { id: "m17", tier: "pole", name: "Jude Walusay", role: "Resp. William Groupe Éclairage", bio: "Études et chantiers d’éclairage.", photo: "" },
+        { id: "m18", tier: "pole", name: "Glody Abiti", role: "Adjoint Éclairage", bio: "Installation et contrôle sur site.", photo: "" }
+      ],
+      quotes: [
+        {
+          id: "q1",
+          text: "Remplacez ce texte par l’avis réel d’un client (ex. un commerçant équipé en POS ou une famille accompagnée pour son mariage).",
+          author: "Nom du client",
+          context: "Quartier / Activité — À personnaliser"
+        },
+        {
+          id: "q2",
+          text: "Deux ou trois témoignages authentiques suffisent à rassurer un nouveau visiteur bien mieux qu’un long discours commercial.",
+          author: "Nom du client",
+          context: "Service utilisé — À personnaliser"
+        }
+      ],
+      contact: {
+        title: "Un besoin précis ? Parlons-en directement.",
+        subtitle: "Appelez-nous ou envoyez un message WhatsApp : nous répondons simplement et vous orientons vers la bonne équipe.",
+        phone1: "+243 990 538 303",
+        phone2: "+243 824 612 604",
+        email: "eclairagew@gmail.com",
+        address: "Kinshasa, République Démocratique du Congo",
+        hours: "Lundi – Samedi · 08h30 – 18h00"
+      },
+      footer: {
+        note: "Kinshasa, RDC · Tous droits réservés."
+      }
+    };
+    /*__DEFAULT_DATA_END__*/
+
+    let state = loadState();
+    let isEditing = false;
+    let activeProjectFilter = 'Tout';
+    let openDeptId = 'pos';
+    let pendingPhotoTarget = null;
+    let pendingConfirmAction = null;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.brand && parsed.departments && parsed.team) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return clone(DEFAULT_DATA);
+    }
+
+    function saveState(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!silent) showToast("Modifications enregistrées dans ce navigateur.");
+        return true;
+      } catch (e) {
+        showToast("Espace local plein : utilisez des photos plus légères ou exportez le HTML.");
+        return false;
+      }
+    }
+
+    function getByPath(obj, path) {
+      return path.split('.').reduce((acc, k) => (acc == null ? undefined : acc[k]), obj);
+    }
+
+    function setByPath(obj, path, value) {
+      const parts = path.split('.');
+      const last = parts.pop();
+      const target = parts.reduce((acc, k) => {
+        if (acc[k] == null) acc[k] = {};
+        return acc[k];
+      }, obj);
+      target[last] = value;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function initials(name) {
+      const cleaned = String(name || '').replace(/^(Madame|Monsieur)\s+/i, '').trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'WG';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function cleanWaNumber(phone) {
+      return String(phone || '').replace(/[^\d]/g, '') || '243990538303';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function askConfirm(title, body, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      pendingConfirmAction = onYes;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmAction = null;
+    }
+
+    function triggerPhotoPicker(onDataUrl, maxSize = 1100, isPng = false) {
+      pendingPhotoTarget = { onDataUrl, maxSize, isPng };
+      const input = document.getElementById('photoFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function compressImage(file, maxSize, isPng, callback) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            const ratio = Math.min(maxSize / w, maxSize / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!isPng) {
+            ctx.fillStyle = '#f5f1e8';
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          const mime = isPng ? 'image/png' : 'image/jpeg';
+          const url = canvas.toDataURL(mime, isPng ? undefined : 0.8);
+          callback(url);
+        };
+        img.onerror = function() {
+          showToast("Impossible de lire cette image.");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderStaticBindings() {
+      document.querySelectorAll('[data-editable][data-path]').forEach(el => {
+        const val = getByPath(state, el.dataset.path);
+        el.textContent = val != null ? val : '';
+        el.contentEditable = isEditing ? 'true' : 'false';
+      });
+      document.title = (state.brand.name || 'William Groupe') + ' — ' + (state.brand.city || 'Kinshasa, RDC');
+
+      // Hero WhatsApp link
+      const waBtn = document.getElementById('heroWaLink');
+      const waMsg = encodeURIComponent("Bonjour William Groupe, je souhaite échanger au sujet d'un projet.");
+      waBtn.href = `https://wa.me/${cleanWaNumber(state.contact.phone1)}?text=${waMsg}`;
+
+      // Header logo
+      const logoSlot = document.getElementById('headerLogoSlot');
+      if (state.brand.logo) {
+        logoSlot.innerHTML = `<img src="${state.brand.logo}" alt="Logo" class="w-full h-full object-contain" />`;
+      } else {
+        logoSlot.innerHTML = `<span class="font-serif-display text-[13px] font-semibold tracking-tight text-[#171614]">WG</span>`;
+      }
+      logoSlot.title = isEditing ? "Cliquez pour importer votre logo" : "William Groupe";
+
+      // Hero photo
+      const heroFrame = document.getElementById('heroPhotoFrame');
+      if (state.hero.photo) {
+        heroFrame.innerHTML = `
+          <img src="${state.hero.photo}" alt="William Groupe à Kinshasa" />
+          <div class="photo-overlay" data-photo-action="hero">
+            <span>Changer la photo</span>
+            <span class="text-[11px] opacity-80">Recommandé : format portrait</span>
+          </div>
+        `;
+      } else {
+        heroFrame.innerHTML = `
+          <div class="empty-frame-art">
+            <div class="font-serif-display text-4xl text-[#171614]/25 mb-3">WG</div>
+            <p class="text-[13px] text-[#5a564e] max-w-[22ch] leading-relaxed">
+              Espace réservé à une photo réelle de votre équipe ou de vos réalisations à Kinshasa.
+            </p>
+            <button type="button" class="edit-only mt-4 px-3 py-1.5 bg-[#171614] text-[#faf7f2] text-[12px] rounded-[2px]">
+              Importer une photo
+            </button>
+          </div>
+          <div class="photo-overlay" data-photo-action="hero">
+            <span>Importer une photo</span>
+            <span class="text-[11px] opacity-80">Équipe, chantier ou bureau</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderDepartments() {
+      const container = document.getElementById('deptsList');
+      container.innerHTML = state.departments.map(d => {
+        const open = d.id === openDeptId;
+        const waText = encodeURIComponent(`Bonjour ${d.name}, je souhaite un renseignement / devis.`);
+        const photoHtml = d.photo
+          ? `<img src="${d.photo}" alt="${escapeHtml(d.name)}" />`
+          : `<div class="empty-frame-art"><span class="font-serif-display text-2xl text-[#171614]/25 mb-1">${escapeHtml(d.num)}</span><span class="text-[12px] text-[#5a564e]">Photo ${escapeHtml(d.name)}</span></div>`;
+
+        return `
+          <article class="dept-row hairline-b ${open ? 'is-open' : ''}" data-dept-id="${escapeHtml(d.id)}">
+            <button type="button" class="w-full py-6 flex items-center justify-between gap-4 text-left group" data-toggle-dept="${escapeHtml(d.id)}">
+              <div class="flex items-baseline gap-4 sm:gap-7 min-w-0">
+                <span class="tabular text-[13px] font-medium text-[#8c621f] shrink-0">${escapeHtml(d.num)}</span>
+                <div class="min-w-0">
+                  <div class="font-serif-display text-xl sm:text-2xl text-[#171614] group-hover:text-[#102a43] transition-colors">${escapeHtml(d.name)}</div>
+                  <div class="text-[14px] text-[#5a564e] mt-0.5">${escapeHtml(d.tagline)}</div>
+                </div>
+              </div>
+              <span class="text-xl font-light text-[#5a564e] shrink-0 transition-transform duration-200 ${open ? 'rotate-45' : ''}">+</span>
+            </button>
+
+            <div class="dept-row-content">
+              <div class="dept-row-inner">
+                <div class="pb-8 pt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                  <div class="lg:col-span-5">
+                    <div class="photo-frame aspect-[4/3]" data-dept-photo="${escapeHtml(d.id)}">
+                      ${photoHtml}
+                      <div class="photo-overlay" data-photo-action="dept:${escapeHtml(d.id)}">
+                        <span>${d.photo ? 'Changer la photo' : 'Ajouter une photo'}</span>
+                        <span class="text-[11px] opacity-80">${escapeHtml(d.name)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="lg:col-span-7 space-y-5">
+                    <div class="edit-only-block text-[11px] uppercase tracking-wider text-[#8c621f] mb-1">Texte modifiable directement</div>
+                    <h4 class="text-[13px] uppercase tracking-[0.12em] text-[#5a564e] font-medium edit-only-block">Titre &amp; accroche</h4>
+                    <div class="edit-only-block space-y-2 pb-3 hairline-b">
+                      <input type="text" data-dept-field="name" data-id="${escapeHtml(d.id)}" value="${escapeHtml(d.name)}" class="w-full px-3 py-1.5 text-[14px] bg-[#f5f1e8] border border-[#171614]/20 rounded-[2px]" placeholder="Nom du département" />
+                      <input type="text" data-dept-field="tagline" data-id="${escapeHtml(d.id)}" value="${escapeHtml(d.tagline)}" class="w-full px-3 py-1.5 text-[14px] bg-[#f5f1e8] border border-[#171614]/20 rounded-[2px]" placeholder="Accroche courte" />
+                    </div>
+
+                    <p class="text-[15.5px] leading-[1.7] text-[#35322d]" data-editable data-item-type="dept" data-item-id="${escapeHtml(d.id)}" data-item-field="description">${escapeHtml(d.description)}</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 hairline-t text-[14px]">
+                      <div>
+                        <div class="text-[11px] uppercase tracking-[0.12em] text-[#5a564e] mb-1">Ce que nous livrons</div>
+                        <div data-editable data-item-type="dept" data-item-id="${escapeHtml(d.id)}" data-item-field="deliverables">${escapeHtml(d.deliverables)}</div>
+                      </div>
+                      <div>
+                        <div class="text-[11px] uppercase tracking-[0.12em] text-[#5a564e] mb-1">Délai indicatif</div>
+                        <div data-editable data-item-type="dept" data-item-id="${escapeHtml(d.id)}" data-item-field="delay">${escapeHtml(d.delay)}</div>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-3 hairline-t">
+                      <div class="text-[13.5px] text-[#5a564e]">
+                        Responsables : <strong class="text-[#171614] font-medium" data-editable data-item-type="dept" data-item-id="${escapeHtml(d.id)}" data-item-field="lead">${escapeHtml(d.lead)}</strong>
+                        &amp; <span data-editable data-item-type="dept" data-item-id="${escapeHtml(d.id)}" data-item-field="deputy">${escapeHtml(d.deputy)}</span>
+                      </div>
+                      <a href="https://wa.me/${cleanWaNumber(state.contact.phone1)}?text=${waText}" target="_blank" rel="noopener" class="editorial-btn btn-outline !py-2 !px-4 text-[13px]">
+                        Demander un devis
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderProjectFilters() {
+      const cats = ['Tout', 'POS', 'Invitations', 'Éduc', 'Éclairage'];
+      const el = document.getElementById('projectFilters');
+      el.innerHTML = cats.map(c =>
+        `<button type="button" class="filter-tab ${activeProjectFilter === c ? 'active' : ''}" data-filter="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join('');
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projectsGrid');
+      const items = activeProjectFilter === 'Tout'
+        ? state.projects
+        : state.projects.filter(p => p.category === activeProjectFilter);
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-[#5a564e] hairline">Aucune réalisation dans cette catégorie pour le moment.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((p, idx) => {
+        const photoHtml = p.photo
+          ? `<img src="${p.photo}" alt="${escapeHtml(p.title)}" />`
+          : `<div class="empty-frame-art"><span class="text-[11px] uppercase tracking-[0.14em] text-[#8c621f] mb-1">${escapeHtml(p.category)}</span><span class="text-[13px] text-[#5a564e]">Ajoutez une vraie photo ici</span></div>`;
+        const stagger = idx % 2 === 1 ? 'md:mt-10' : '';
+        return `
+          <article class="${stagger}">
+            <div class="photo-frame aspect-[4/3] mb-4">
+              ${photoHtml}
+              <div class="photo-overlay" data-photo-action="project:${escapeHtml(p.id)}">
+                <span>${p.photo ? 'Changer la photo' : 'Importer une photo'}</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-3">
+              <div class="text-[12px] uppercase tracking-[0.12em] text-[#8c621f] font-medium mb-1.5" data-editable data-item-type="project" data-item-id="${escapeHtml(p.id)}" data-item-field="meta">${escapeHtml(p.meta)}</div>
+              <button type="button" class="edit-only text-[11px] text-[#9b2c2c] hover:underline shrink-0" data-delete-project="${escapeHtml(p.id)}">Supprimer</button>
+            </div>
+            <div class="edit-only-block mb-2">
+              <select data-project-cat="${escapeHtml(p.id)}" class="text-[12px] px-2 py-1 bg-[#faf7f2] border border-[#171614]/20 rounded-[2px]">
+                ${['POS', 'Invitations', 'Éduc', 'Éclairage'].map(c => `<option value="${c}" ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <h3 class="font-serif-display text-2xl font-normal leading-snug mb-2" data-editable data-item-type="project" data-item-id="${escapeHtml(p.id)}" data-item-field="title">${escapeHtml(p.title)}</h3>
+            <p class="text-[14.5px] leading-[1.65] text-[#5a564e]" data-editable data-item-type="project" data-item-id="${escapeHtml(p.id)}" data-item-field="summary">${escapeHtml(p.summary)}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderTeam() {
+      const leads = state.team.filter(m => m.tier === 'lead');
+      const poles = state.team.filter(m => m.tier !== 'lead');
+
+      document.getElementById('teamLeadGrid').innerHTML = leads.map(m => {
+        const photoHtml = m.photo
+          ? `<img src="${m.photo}" alt="${escapeHtml(m.name)}" />`
+          : `<div class="empty-frame-art"><span class="font-serif-display text-3xl text-[#171614]/35">${escapeHtml(initials(m.name))}</span></div>`;
+        return `
+          <article class="flex flex-col sm:flex-row gap-5 items-start">
+            <div class="photo-frame w-28 h-32 sm:w-32 sm:h-36 shrink-0">
+              ${photoHtml}
+              <div class="photo-overlay" data-photo-action="member:${escapeHtml(m.id)}">
+                <span>Photo</span>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-[12px] uppercase tracking-[0.12em] text-[#8c621f] font-medium mb-1" data-editable data-item-type="member" data-item-id="${escapeHtml(m.id)}" data-item-field="role">${escapeHtml(m.role)}</div>
+                <button type="button" class="edit-only text-[11px] text-[#9b2c2c] hover:underline shrink-0" data-delete-member="${escapeHtml(m.id)}">Retirer</button>
+              </div>
+              <h3 class="font-serif-display text-2xl font-normal mb-2" data-editable data-item-type="member" data-item-id="${escapeHtml(m.id)}" data-item-field="name">${escapeHtml(m.name)}</h3>
+              <p class="text-[14.5px] leading-[1.6] text-[#5a564e]" data-editable data-item-type="member" data-item-id="${escapeHtml(m.id)}" data-item-field="bio">${escapeHtml(m.bio)}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('teamGrid').innerHTML = poles.map(m => {
+        const photoHtml = m.photo
+          ? `<img src="${m.photo}" alt="${escapeHtml(m.name)}" />`
+          : `<div class="empty-frame-art"><span class="font-serif-display text-xl text-[#171614]/35">${escapeHtml(initials(m.name))}</span></div>`;
+        return `
+          <article>
+            <div class="photo-frame aspect-[4/4] mb-3">
+              ${photoHtml}
+              <div class="photo-overlay" data-photo-action="member:${escapeHtml(m.id)}">
+                <span>${m.photo ? 'Changer' : 'Ajouter photo'}</span>
+              </div>
+            </div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-medium text-[15px] leading-snug text-[#171614]" data-editable data-item-type="member" data-item-id="${escapeHtml(m.id)}" data-item-field="name">${escapeHtml(m.name)}</h4>
+              <button type="button" class="edit-only text-[11px] text-[#9b2c2c] hover:underline shrink-0" data-delete-member="${escapeHtml(m.id)}">×</button>
+            </div>
+            <div class="text-[13px] text-[#8c621f] mt-0.5" data-editable data-item-type="member" data-item-id="${escapeHtml(m.id)}" data-item-field="role">${escapeHtml(m.role)}</div>
+            <p class="text-[13px] text-[#5a564e] mt-1 leading-snug" data-editable data-item-type="member" data-item-id="${escapeHtml(m.id)}" data-item-field="bio">${escapeHtml(m.bio)}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderQuotes() {
+      const grid = document.getElementById('quotesGrid');
+      grid.innerHTML = state.quotes.map(q => `
+        <figure class="p-6 sm:p-7 bg-[#faf7f2] hairline flex flex-col justify-between gap-5">
+          <div class="flex items-start justify-between gap-3">
+            <blockquote class="font-serif-display italic text-[1.22rem] leading-[1.55] text-[#171614]" data-editable data-item-type="quote" data-item-id="${escapeHtml(q.id)}" data-item-field="text">
+              ${escapeHtml(q.text)}
+            </blockquote>
+            <button type="button" class="edit-only text-[11px] text-[#9b2c2c] hover:underline shrink-0" data-delete-quote="${escapeHtml(q.id)}">×</button>
+          </div>
+          <figcaption class="pt-4 hairline-t text-[13.5px]">
+            <div class="font-medium text-[#171614]" data-editable data-item-type="quote" data-item-id="${escapeHtml(q.id)}" data-item-field="author">${escapeHtml(q.author)}</div>
+            <div class="text-[#5a564e]" data-editable data-item-type="quote" data-item-id="${escapeHtml(q.id)}" data-item-field="context">${escapeHtml(q.context)}</div>
+          </figcaption>
+        </figure>
+      `).join('');
+    }
+
+    function renderAll() {
+      document.body.classList.toggle('is-editing', isEditing);
+      document.getElementById('toggleEditBtn').textContent = isEditing ? 'Terminer' : 'Modifier';
+      renderStaticBindings();
+      renderDepartments();
+      renderProjectFilters();
+      renderProjects();
+      renderTeam();
+      renderQuotes();
+      // Ensure dynamically rendered editables match edit mode
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.contentEditable = isEditing ? 'true' : 'false';
+      });
+    }
+
+    function setEditMode(on) {
+      isEditing = on;
+      renderAll();
+      if (on) {
+        showToast("Mode édition activé : cliquez sur un texte ou une photo.");
+      } else {
+        saveState(true);
+        showToast("Mode visiteur — aperçu propre.");
+      }
+    }
+
+    // Export standalone HTML with all user data baked in
+    function exportStandaloneHtml() {
+      saveState(true);
+      const docEl = document.documentElement.cloneNode(true);
+      // Remove edit mode class & modals visibility
+      const bodyEl = docEl.querySelector('body');
+      bodyEl.classList.remove('is-editing');
+      bodyEl.querySelector('#confirmModal')?.classList.add('hidden');
+      bodyEl.querySelector('#exportModal')?.classList.add('hidden');
+      bodyEl.querySelector('#toast')?.classList.remove('show');
+      bodyEl.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+
+      let html = '<!DOCTYPE html>\n' + docEl.outerHTML;
+      const serialized = JSON.stringify(state, null, 2).replace(/<\//g, '<\\/');
+      html = html.replace(
+        /\/\*__DEFAULT_DATA_START__\*\/[\s\S]*?\/\*__DEFAULT_DATA_END__\*\//,
+        `/*__DEFAULT_DATA_START__*/\n    const DEFAULT_DATA = ${serialized};\n    /*__DEFAULT_DATA_END__*/`
+      );
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      const modal = document.getElementById('exportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function exportJson() {
+      saveState(true);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'william-groupe-site-sauvegarde.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Sauvegarde JSON téléchargée.");
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copié : " + text)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast("Copié : " + text); }
+      catch (e) { showToast("Sélectionnez le texte pour le copier."); }
+      ta.remove();
+    }
+
+    // Inline editing capture
+    document.addEventListener('blur', (e) => {
+      if (!isEditing) return;
+      const el = e.target;
+      if (!el.matches || !el.matches('[data-editable]')) return;
+      const val = el.textContent.trim();
+      if (el.dataset.path) {
+        setByPath(state, el.dataset.path, val);
+        if (el.dataset.path === 'contact.phone1') {
+          const waBtn = document.getElementById('heroWaLink');
+          const waMsg = encodeURIComponent("Bonjour William Groupe, je souhaite échanger au sujet d'un projet.");
+          waBtn.href = `https://wa.me/${cleanWaNumber(state.contact.phone1)}?text=${waMsg}`;
+        }
+        saveState(true);
+      } else if (el.dataset.itemType) {
+        const { itemType, itemId, itemField } = el.dataset;
+        const map = { dept: state.departments, project: state.projects, member: state.team, quote: state.quotes };
+        const arr = map[itemType];
+        const item = arr && arr.find(x => x.id === itemId);
+        if (item) {
+          item[itemField] = val;
+          saveState(true);
+        }
+      }
+    }, true);
+
+    // Dept input fields in edit mode
+    document.addEventListener('input', (e) => {
+      if (e.target.matches('[data-dept-field]')) {
+        const id = e.target.dataset.id;
+        const field = e.target.dataset.deptField;
+        const d = state.departments.find(x => x.id === id);
+        if (d) {
+          d[field] = e.target.value;
+          saveState(true);
+        }
+      }
+    });
+
+    // Project category selector
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('[data-project-cat]')) {
+        const p = state.projects.find(x => x.id === e.target.dataset.projectCat);
+        if (p) {
+          p.category = e.target.value;
+          saveState(true);
+          renderProjects();
+        }
+      }
+    });
+
+    // Click delegation
+    document.addEventListener('click', (e) => {
+      // Toggle mobile menu links
+      if (e.target.closest('#mobileMenu a')) {
+        document.getElementById('mobileMenu').classList.add('hidden');
+      }
+
+      // Header logo click in edit mode
+      if (e.target.closest('#headerLogoSlot') && isEditing) {
+        e.preventDefault();
+        triggerPhotoPicker((dataUrl) => {
+          state.brand.logo = dataUrl;
+          saveState(true);
+          renderStaticBindings();
+          showToast("Logo mis à jour.");
+        }, 320, true);
+        return;
+      }
+
+      // Photo overlays
+      const photoEl = e.target.closest('[data-photo-action]');
+      if (photoEl && isEditing) {
+        const action = photoEl.dataset.photoAction;
+        if (action === 'hero') {
+          triggerPhotoPicker((url) => {
+            state.hero.photo = url;
+            saveState(true);
+            renderStaticBindings();
+            showToast("Photo d'accueil mise à jour.");
+          }, 1200, false);
+        } else if (action.startsWith('dept:')) {
+          const id = action.slice(5);
+          triggerPhotoPicker((url) => {
+            const d = state.departments.find(x => x.id === id);
+            if (d) { d.photo = url; saveState(true); renderDepartments(); showToast("Photo du département mise à jour."); }
+          }, 1000, false);
+        } else if (action.startsWith('project:')) {
+          const id = action.slice(8);
+          triggerPhotoPicker((url) => {
+            const p = state.projects.find(x => x.id === id);
+            if (p) { p.photo = url; saveState(true); renderProjects(); showToast("Photo de réalisation mise à jour."); }
+          }, 1000, false);
+        } else if (action.startsWith('member:')) {
+          const id = action.slice(7);
+          triggerPhotoPicker((url) => {
+            const m = state.team.find(x => x.id === id);
+            if (m) { m.photo = url; saveState(true); renderTeam(); showToast("Portrait mis à jour."); }
+          }, 650, false);
+        }
+        return;
+      }
+
+      // Department accordion
+      const deptToggle = e.target.closest('[data-toggle-dept]');
+      if (deptToggle) {
+        const id = deptToggle.dataset.toggleDept;
+        openDeptId = openDeptId === id ? '' : id;
+        renderDepartments();
+        if (isEditing) {
+          document.querySelectorAll('#deptsList [data-editable]').forEach(el => el.contentEditable = 'true');
+        }
+        return;
+      }
+
+      // Project filter
+      const filterBtn = e.target.closest('[data-filter]');
+      if (filterBtn) {
+        activeProjectFilter = filterBtn.dataset.filter;
+        renderProjectFilters();
+        renderProjects();
+        if (isEditing) {
+          document.querySelectorAll('#projectsGrid [data-editable]').forEach(el => el.contentEditable = 'true');
+        }
+        return;
+      }
+
+      // Delete project
+      const delProj = e.target.closest('[data-delete-project]');
+      if (delProj) {
+        const id = delProj.dataset.deleteProject;
+        askConfirm("Supprimer cette réalisation ?", "Cette carte sera retirée de la galerie.", () => {
+          state.projects = state.projects.filter(x => x.id !== id);
+          saveState(true);
+          renderProjects();
+          showToast("Réalisation supprimée.");
+        });
+        return;
+      }
+
+      // Delete member
+      const delMem = e.target.closest('[data-delete-member]');
+      if (delMem) {
+        const id = delMem.dataset.deleteMember;
+        askConfirm("Retirer ce membre ?", "La fiche sera supprimée de la section Équipe.", () => {
+          state.team = state.team.filter(x => x.id !== id);
+          saveState(true);
+          renderTeam();
+          showToast("Membre retiré.");
+        });
+        return;
+      }
+
+      // Delete quote
+      const delQuote = e.target.closest('[data-delete-quote]');
+      if (delQuote) {
+        const id = delQuote.dataset.deleteQuote;
+        state.quotes = state.quotes.filter(x => x.id !== id);
+        saveState(true);
+        renderQuotes();
+        showToast("Témoignage supprimé.");
+        return;
+      }
+
+      // Copy contact
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        const key = copyBtn.dataset.copy;
+        copyText(state.contact[key] || '');
+        return;
+      }
+    });
+
+    // File input handlers
+    document.getElementById('photoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingPhotoTarget) return;
+      const { onDataUrl, maxSize, isPng } = pendingPhotoTarget;
+      compressImage(file, maxSize, isPng, onDataUrl);
+      pendingPhotoTarget = null;
+    });
+
+    document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported.brand || !imported.departments || !imported.team) {
+            showToast("Fichier JSON invalide.");
+            return;
+          }
+          state = imported;
+          saveState(true);
+          renderAll();
+          showToast("Sauvegarde importée avec succès.");
+        } catch (err) {
+          showToast("Impossible de lire ce fichier JSON.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Add buttons
+    document.getElementById('addProjectBtn').addEventListener('click', () => {
+      const id = 'p' + Date.now();
+      state.projects.unshift({
+        id,
+        category: activeProjectFilter === 'Tout' ? 'POS' : activeProjectFilter,
+        meta: (activeProjectFilter === 'Tout' ? 'POS' : activeProjectFilter) + ' · Kinshasa',
+        title: "Nouvelle réalisation",
+        summary: "Cliquez ici pour décrire ce projet, le lieu et le résultat obtenu.",
+        photo: ""
+      });
+      saveState(true);
+      renderProjects();
+      showToast("Nouvelle réalisation ajoutée.");
+    });
+
+    document.getElementById('addMemberBtn').addEventListener('click', () => {
+      const id = 'm' + Date.now();
+      state.team.push({
+        id,
+        tier: 'pole',
+        name: "Nouveau membre",
+        role: "Fonction / Département",
+        bio: "Courte présentation du rôle.",
+        photo: ""
+      });
+      saveState(true);
+      renderTeam();
+      showToast("Membre ajouté en bas de l'équipe.");
+    });
+
+    document.getElementById('addQuoteBtn').addEventListener('click', () => {
+      const id = 'q' + Date.now();
+      state.quotes.push({
+        id,
+        text: "Écrivez ici le retour authentique d’un client satisfait.",
+        author: "Nom du client",
+        context: "Quartier ou service"
+      });
+      saveState(true);
+      renderQuotes();
+      showToast("Nouveau témoignage ajouté.");
+    });
+
+    // Toolbar & nav buttons
+    document.getElementById('toggleEditBtn').addEventListener('click', () => setEditMode(!isEditing));
+    document.getElementById('footerEditBtn').addEventListener('click', () => {
+      setEditMode(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('doneEditBtn').addEventListener('click', () => setEditMode(false));
+    document.getElementById('saveLocalBtn').addEventListener('click', () => saveState(false));
+    document.getElementById('exportHtmlBtn').addEventListener('click', exportStandaloneHtml);
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      const input = document.getElementById('jsonFileInput');
+      input.value = '';
+      input.click();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      askConfirm("Réinitialiser le site ?", "Toutes les modifications non exportées enregistrées dans ce navigateur seront effacées.", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = clone(DEFAULT_DATA);
+        renderAll();
+        showToast("Site réinitialisé.");
+      });
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      const fn = pendingConfirmAction;
+      closeConfirm();
+      if (fn) fn();
+    });
+    document.getElementById('closeExportModal').addEventListener('click', () => {
+      const modal = document.getElementById('exportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    // Contact form submit
+    let lastSubmitMode = 'wa';
+    document.querySelectorAll('#quoteForm button[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => { lastSubmitMode = btn.dataset.mode; });
+    });
+    document.getElementById('quoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('qName').value.trim();
+      const dept = document.getElementById('qDept').value;
+      const phone = document.getElementById('qPhone').value.trim();
+      const msg = document.getElementById('qMessage').value.trim();
+      if (!name || !msg) return;
+
+      const body = `Bonjour William Groupe,\n\nNom : ${name}\nService : ${dept}${phone ? '\nTéléphone : ' + phone : ''}\n\nBesoin : ${msg}`;
+      if (lastSubmitMode === 'mail') {
+        const subject = encodeURIComponent(`Demande — ${dept} (${name})`);
+        window.open(`mailto:${state.contact.email}?subject=${subject}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+        showToast("Ouverture de votre messagerie...");
+      } else {
+        window.open(`https://wa.me/${cleanWaNumber(state.contact.phone1)}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+        showToast("Ouverture de WhatsApp...");
+      }
+    });
+
+    // Keyboard shortcut Ctrl+E to toggle edit mode
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setEditMode(!isEditing);
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

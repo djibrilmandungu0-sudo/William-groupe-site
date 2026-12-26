@@ -1,0 +1,18 @@
+WILLIAM GROUPE — SITE OFFICIEL V2 (STYLE ÉDITORIAL & ÉDITABLE)
+==============================================================
+
+1. CONTENU DU ZIP
+   - index.html : le site complet prêt à publier sur Netlify ou GitHub.
+   - LISEZ-MOI.txt : ce guide rapide.
+
+2. COMMENT AJOUTER VOS PHOTOS & MODIFIER VOS TEXTES
+   - Ouvrez index.html sur votre PC ou téléphone (ou directement après mise en ligne).
+   - Cliquez sur le bouton « Modifier » en haut à droite (ou « Éditer photos & textes » en bas de page).
+   - Cliquez sur n'importe quel texte pour le réécrire.
+   - Cliquez sur n'importe quel cadre photo (logo, photo d'accueil, départements, réalisations, portraits) pour importer vos vraies photos.
+   - Vous pouvez aussi ajouter ou supprimer des réalisations, des membres et des avis clients.
+
+3. COMMENT PUBLIER VOS MODIFICATIONS POUR TOUS LES CLIENTS
+   - Une fois vos photos et textes ajoutés, cliquez sur « Exporter le site (.html) » dans la barre noire en bas.
+   - Cela télécharge un nouveau fichier index.html contenant toutes vos photos et informations intégrées.
+   - Remplacez index.html sur votre dépôt GitHub (William-groupe-site) ou glissez-le sur Netlify.
